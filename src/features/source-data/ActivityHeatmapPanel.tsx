@@ -54,6 +54,19 @@ export function ActivityHeatmapPanel({ dataset: datasetProp }: { dataset?: Datas
     ? computeActivityHeatmap(dataset, effectiveColId, selectedYear)
     : null;
 
+  const yearCountMap = (() => {
+    const map = new Map<string, number>();
+    if (!effectiveColId) return map;
+    for (const row of dataset.rows) {
+      const raw = row.values[effectiveColId];
+      if (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}/.test(raw)) {
+        const yr = raw.slice(0, 4);
+        map.set(yr, (map.get(yr) ?? 0) + 1);
+      }
+    }
+    return map;
+  })();
+
   const yearOptions =
     result?.status === 'ok'
       ? Array.from(
@@ -133,10 +146,13 @@ export function ActivityHeatmapPanel({ dataset: datasetProp }: { dataset?: Datas
                     className="heatmap-year-select"
                     ariaLabel="Рік календаря"
                     value={result.year}
-                    options={yearOptions.map((yr) => ({
-                      value: yr,
-                      label: `${yr}${result.availableYears.includes(yr) ? '' : ' (0)'}`,
-                    }))}
+                    options={yearOptions.map((yr) => {
+                      const cnt = yearCountMap.get(yr) ?? 0;
+                      return {
+                        value: yr,
+                        label: `${yr} (${cnt})`,
+                      };
+                    })}
                     onChange={(val) => setSelectedYear(val)}
                   />
                   <button
