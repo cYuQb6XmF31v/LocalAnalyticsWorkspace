@@ -358,8 +358,8 @@ export function SourceDataGrid({ onRequestImportTxt }: SourceDataGridProps) {
       )}
 
       {isAddingCol && (
-        <form className="sd-add-col-bar" style={{ flexDirection: 'column', alignItems: 'stretch' }} onSubmit={handleCreateColumn}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <form className="sd-add-col-bar" onSubmit={handleCreateColumn}>
+          <div className="sd-add-col-row">
             <input
               type="text"
               className="sd-input"
@@ -399,7 +399,7 @@ export function SourceDataGrid({ onRequestImportTxt }: SourceDataGridProps) {
             </button>
           </div>
           {newColUseFormula && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <div className="sd-add-col-formula-row">
               <input
                 type="text"
                 className="sd-input sd-cell-input--mono"
@@ -416,8 +416,8 @@ export function SourceDataGrid({ onRequestImportTxt }: SourceDataGridProps) {
       )}
 
       {editingFormulaColId && (
-        <div className="sd-add-col-bar" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+        <div className="sd-add-col-bar">
+          <div className="sd-add-col-row" style={{ justifyContent: 'space-between' }}>
             <span className="placeholder-hint">
               Формула для:{' '}
               <strong>

@@ -30,6 +30,8 @@ interface ScrubNumberControlProps {
   value: number;
   min: number;
   max: number;
+  /** Upper bound only for manual text input (not for the range slider). Defaults to max. */
+  maxInput?: number;
   unit?: string;
   onChange: (next: number) => void;
 }
@@ -43,6 +45,7 @@ function ScrubNumberControl({
   value,
   min,
   max,
+  maxInput,
   unit = 'px',
   onChange,
 }: ScrubNumberControlProps) {
@@ -50,7 +53,11 @@ function ScrubNumberControl({
   const [draft, setDraft] = useState(String(value));
   const dragRef = useRef<{ startX: number; startVal: number; moved: boolean } | null>(null);
 
-  const clampVal = (n: number) => Math.max(min, Math.min(max, Math.round(n)));
+  const sliderMax = max;
+  const inputMax = maxInput ?? max;
+
+  const clampSlider = (n: number) => Math.max(min, Math.min(sliderMax, Math.round(n)));
+  const clampInput = (n: number) => Math.max(min, Math.min(inputMax, Math.round(n)));
 
   const handlePointerDown = (e: React.PointerEvent<HTMLSpanElement>) => {
     e.preventDefault();
@@ -65,7 +72,7 @@ function ScrubNumberControl({
         dragRef.current.moved = true;
       }
       const step = Math.round(dx / 6);
-      onChange(clampVal(dragRef.current.startVal + step));
+      onChange(clampSlider(dragRef.current.startVal + step));
     };
 
     const handleUp = () => {
@@ -91,7 +98,7 @@ function ScrubNumberControl({
           <input
             type="number"
             min={min}
-            max={max}
+            max={inputMax}
             className="config-input config-input--compact"
             value={draft}
             autoFocus
@@ -99,7 +106,7 @@ function ScrubNumberControl({
             onBlur={() => {
               const num = Number(draft);
               if (Number.isFinite(num)) {
-                onChange(clampVal(num));
+                onChange(clampInput(num));
               }
               setEditing(false);
             }}
@@ -107,7 +114,7 @@ function ScrubNumberControl({
               if (e.key === 'Enter') {
                 const num = Number(draft);
                 if (Number.isFinite(num)) {
-                  onChange(clampVal(num));
+                  onChange(clampInput(num));
                 }
                 setEditing(false);
               } else if (e.key === 'Escape') {
@@ -129,10 +136,10 @@ function ScrubNumberControl({
       <input
         type="range"
         min={min}
-        max={max}
-        value={value}
+        max={sliderMax}
+        value={Math.min(value, sliderMax)}
         className="config-range"
-        onChange={(e) => onChange(clampVal(Number(e.target.value)))}
+        onChange={(e) => onChange(clampSlider(Number(e.target.value)))}
       />
     </div>
   );
@@ -442,6 +449,7 @@ export function ElementConfigPanel({ pageId, element, onClose }: ElementConfigPa
           value={element.config.textScale ?? 100}
           min={60}
           max={200}
+          maxInput={500}
           unit="%"
           onChange={(val) =>
             updateConfig({
