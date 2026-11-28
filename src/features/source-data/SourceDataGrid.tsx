@@ -379,6 +379,8 @@ export function SourceDataGrid({ onRequestImportTxt }: SourceDataGridProps) {
               }))}
               onChange={(val) => setNewColType(val as ColumnType)}
             />
+          </div>
+          <div className="sd-add-col-actions">
             <button
               type="button"
               className={`icon-btn icon-btn--outlined ${newColUseFormula ? 'icon-btn--active' : ''}`}

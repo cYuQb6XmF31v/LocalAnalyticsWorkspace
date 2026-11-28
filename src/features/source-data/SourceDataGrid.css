@@ -125,7 +125,14 @@
 
 .sd-add-col-row .sd-input {
   flex: 1;
-  min-width: 80px;
+  min-width: 120px;
+}
+
+.sd-add-col-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: flex-end;
 }
 
 .sd-add-col-formula-row {
